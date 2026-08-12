@@ -67,6 +67,8 @@ Create `~/.config/opencode/mnemosyne.jsonc`:
 }
 ```
 
+If `OPENCODE_CONFIG_DIR` is set, place `mnemosyne.jsonc` directly in that directory instead. The MCP child receives only a small OS launch allowlist and `MNEMOSYNE_*` variables; unrelated OpenCode and provider credentials are not inherited.
+
 Environment variables override the file:
 
 - `MNEMOSYNE_COMMAND`
@@ -80,7 +82,7 @@ The plugin exposes one `mnemosyne` tool with these modes:
 |---|---|
 | `search` | Search relevant shared memories |
 | `add` | Store a compact durable fact |
-| `forget` | Delete a stale memory by ID |
+| `forget` | Delete a stale memory by ID after it has been surfaced in the current project |
 | `stats` | Check the active shared database |
 | `help` | Show usage guidance |
 

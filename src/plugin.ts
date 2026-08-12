@@ -59,6 +59,13 @@ export function createMnemosynePlugin(dependencies: PluginDependencies = {}): Pl
       timeoutMs: config.recallTimeoutMs,
     });
     const projectId = projectIdentifier(ctx, config.projectId);
+    const forgettableMemoryIds = new Set<string>();
+
+    const authorizeMemories = (memories: Array<{ id: string }>): void => {
+      for (const memory of memories) {
+        if (memory.id) forgettableMemoryIds.add(memory.id);
+      }
+    };
 
     return {
       "chat.message": async (input, output) => {
@@ -68,8 +75,9 @@ export function createMnemosynePlugin(dependencies: PluginDependencies = {}): Pl
 
         try {
           // Project filtering happens locally, so fetch a wider candidate set.
-          const candidates = await gateway.recall(query, Math.min(config.maxMemories * 4, 20));
+          const candidates = await gateway.recall(query, Math.min(config.maxMemories * 20, 200));
           const memories = selectMemories(candidates, projectId, config.maxMemories);
+          authorizeMemories(memories);
           const context = formatMemoryContext(memories, projectId);
           if (!context) return;
 
@@ -112,8 +120,9 @@ export function createMnemosynePlugin(dependencies: PluginDependencies = {}): Pl
               }
               if (mode === "search") {
                 if (!args.query?.trim()) return JSON.stringify({ success: false, error: "query is required" });
-                const candidates = await gateway.recall(args.query, Math.min((args.limit ?? config.maxMemories) * 4, 20));
+                const candidates = await gateway.recall(args.query, Math.min((args.limit ?? config.maxMemories) * 20, 200));
                 const selected = selectMemories(candidates, projectId, args.limit ?? config.maxMemories);
+                authorizeMemories(selected);
                 return JSON.stringify({ success: true, projectId, count: selected.length, results: selected });
               }
               if (mode === "add") {
@@ -134,11 +143,22 @@ export function createMnemosynePlugin(dependencies: PluginDependencies = {}): Pl
                   veracity: "stated",
                   metadata,
                 });
+                const memoryId = typeof result.memory_id === "string" ? result.memory_id : undefined;
+                if (memoryId) forgettableMemoryIds.add(memoryId);
                 return JSON.stringify({ success: true, scope, projectId, ...result });
               }
               if (mode === "forget") {
                 if (!args.memoryId?.trim()) return JSON.stringify({ success: false, error: "memoryId is required" });
-                return JSON.stringify({ success: true, ...(await gateway.forget(args.memoryId.trim())) });
+                const memoryId = args.memoryId.trim();
+                if (!forgettableMemoryIds.has(memoryId)) {
+                  return JSON.stringify({
+                    success: false,
+                    error: "Search for this memory in the current project before forgetting it",
+                  });
+                }
+                const result = await gateway.forget(memoryId);
+                forgettableMemoryIds.delete(memoryId);
+                return JSON.stringify({ success: true, ...result });
               }
               if (mode === "stats") {
                 return JSON.stringify({ success: true, ...(await gateway.stats()) });

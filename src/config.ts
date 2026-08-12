@@ -93,10 +93,11 @@ function stripJsonComments(source: string): string {
 }
 
 export function loadConfig(): MnemosyneConfig {
-  const configDir = process.env.XDG_CONFIG_HOME || join(homedir(), ".config");
+  const opencodeConfigDir = process.env.OPENCODE_CONFIG_DIR?.trim();
+  const configDir = opencodeConfigDir || join(process.env.XDG_CONFIG_HOME || join(homedir(), ".config"), "opencode");
   const candidates = [
-    join(configDir, "opencode", "mnemosyne.jsonc"),
-    join(configDir, "opencode", "mnemosyne.json"),
+    join(configDir, "mnemosyne.jsonc"),
+    join(configDir, "mnemosyne.json"),
   ];
 
   let fileConfig: MnemosyneConfigInput = {};

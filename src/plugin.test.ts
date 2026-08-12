@@ -45,7 +45,7 @@ describe("OpenCode plugin", () => {
 
     await hooks["chat.message"]?.({ sessionID: "ses-1" } as never, prompt as never);
 
-    expect(gateway.recall).toHaveBeenCalledWith("How do I install dependencies?", 20);
+    expect(gateway.recall).toHaveBeenCalledWith("How do I install dependencies?", 100);
     expect(prompt.parts[0]).toEqual(expect.objectContaining({ synthetic: true }));
     expect(prompt.parts[0].text).toContain("Use pnpm");
   });
@@ -107,5 +107,24 @@ describe("OpenCode plugin", () => {
       content: "[Project acme-api] Use pnpm",
       metadata: expect.objectContaining({ scope: "project", project_id: "acme-api" }),
     }));
+  });
+
+  it("refuses to forget a memory that was not visible in the current project", async () => {
+    const gateway: MnemosyneGateway = {
+      recall: vi.fn(),
+      remember: vi.fn(),
+      forget: vi.fn(),
+      stats: vi.fn(),
+      close: vi.fn(),
+    };
+    const hooks = await createMnemosynePlugin({ gateway })(context());
+
+    const result = await hooks.tool?.mnemosyne?.execute(
+      { mode: "forget", memoryId: "sf-other-project" },
+      {} as never,
+    );
+
+    expect(JSON.parse(String(result))).toEqual(expect.objectContaining({ success: false }));
+    expect(gateway.forget).not.toHaveBeenCalled();
   });
 });
