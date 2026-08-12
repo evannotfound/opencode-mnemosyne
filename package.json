@@ -1,0 +1,37 @@
+{
+  "name": "opencode-mnemosyne",
+  "version": "0.1.0",
+  "description": "Persistent shared memory for OpenCode using mnemosyne-oss/mnemosyne",
+  "type": "module",
+  "packageManager": "pnpm@11.21.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "tsup",
+    "prepare": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "keywords": ["opencode", "plugin", "mnemosyne", "memory", "ai"],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/evannotfound/opencode-mnemosyne.git"
+  },
+  "peerDependencies": {
+    "@opencode-ai/plugin": ">=1.18.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "@opencode-ai/plugin": "^1.18.16",
+    "@types/node": "^24.0.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.0",
+    "vitest": "^4.1.10"
+  },
+  "opencode": {
+    "type": "plugin",
+    "hooks": ["chat.message", "experimental.chat.system.transform", "experimental.session.compacting"]
+  }
+}
