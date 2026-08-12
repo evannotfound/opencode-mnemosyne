@@ -25,6 +25,7 @@
   "devDependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",
     "@opencode-ai/plugin": "^1.18.16",
+    "@opencode-ai/sdk": "^1.18.16",
     "@types/node": "^24.0.0",
     "tsup": "^8.5.1",
     "typescript": "^5.9.0",
